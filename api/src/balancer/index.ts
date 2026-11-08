@@ -16,8 +16,8 @@ import createBasicBalancer from './basicBalancer';
 import createCaptchaBalancer from './captchaBalancer';
 
 const corsShBalancer = createBasicBalancer('https://proxy.cors.sh/https://ip.villainsrule.xyz', { tokenHeader: 'x-cors-api-key', validCode: 400, invalidCode: [403], customText: 'Paid Key' });
-const mistralBalancer = createBasicBalancer('https://api.mistral.ai/v1/models', { customText: 'Has Credits' });
-const togetherBalancer = createBasicBalancer('https://api.together.xyz/v1/models', { customText: 'Has Credits' });
+const mistralBalancer = createBasicBalancer('https://api.mistral.ai/v1/models');
+const togetherBalancer = createBasicBalancer('https://api.together.xyz/v1/models');
 
 const groqBalancer = createBasicBalancer('https://api.groq.com/openai/v1/models', { invalidCode: [401, 400] });
 const fireworksBalancer = createBasicBalancer('https://api.fireworks.ai/v1/accounts', { invalidCode: [401, 412] });
