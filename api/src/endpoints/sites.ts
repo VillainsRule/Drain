@@ -200,7 +200,7 @@ const sites = new Elysia({ name: 'sites' })
         });
 
         const extractNumber = (balance: string): number | null => {
-            const cleaned = balance.replace(/[^0-9.\-]/g, '');
+            const cleaned = balance.replace(/[^0-9.-]/g, '');
             const match = cleaned.match(/-?[0-9]+(\.[0-9]+)?/);
             return match ? parseFloat(match[0]) : null;
         };
@@ -258,7 +258,7 @@ const sites = new Elysia({ name: 'sites' })
 
         const site = siteDB.get(body.domain);
         if (!site) return status(401, { error: 'no permission' });
-        if (!user.admin && !site.users.includes(user.id)) return status(401, { error: 'no permission' });
+        if (!user.admin) return status(401, { error: 'no permission' });
         if (site.users.includes(body.userId)) return status(409, { error: 'user already has access to this site' });
 
         site.users.push(body.userId);

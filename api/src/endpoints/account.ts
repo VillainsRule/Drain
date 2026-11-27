@@ -7,7 +7,8 @@ import configDB from '../db/impl/ConfigDB';
 import requestDB from '../db/impl/RequestDB';
 import userDB from '../db/impl/UserDB';
 
-const oauthStates = new Map<string, number>();
+const oauthStates = new Map<string, { userId: number, expires: number }>();
+const oauthStateTTL = 10 * 60_000;
 
 const account = new Elysia({ name: 'account' })
     .guard({ detail: { hide: true } })
@@ -76,8 +77,14 @@ const account = new Elysia({ name: 'account' })
             const user = userDB.getLink('code', body.code);
             if (!user) return status(401, { error: 'that invite code does not exist or has been claimed' });
 
+            const now = Date.now();
+
+            for (const [s, info] of oauthStates) {
+                if (info.expires < now) oauthStates.delete(s);
+            }
+
             const state = crypto.randomUUID();
-            oauthStates.set(state, user.id);
+            oauthStates.set(state, { userId: user.id, expires: now + oauthStateTTL });
 
             const redirect = `${Bun.env.VOAUTH_HOST}/oauth/v1?client_id=${Bun.env.VOAUTH_CLIENT_ID}&redirect_uri=${encodeURIComponent(`${body.origin}/api/auth/invites/complete`)}&state=${state}`;
 
@@ -92,11 +99,12 @@ const account = new Elysia({ name: 'account' })
         try {
             if (!state || !code) return status(400, { error: 'missing state or code' });
 
-            const userId = oauthStates.get(state);
-            if (!userId) return status(401, { error: 'invalid state' });
+            const stateInfo = oauthStates.get(state);
+            oauthStates.delete(state);
+            if (!stateInfo || stateInfo.expires < Date.now()) return status(401, { error: 'invalid state' });
 
-            const user = userDB.get(userId);
-            if (!user) return status(401, { error: 'invalid state' });
+            const user = userDB.get(stateInfo.userId);
+            if (!user || user.code === undefined) return status(401, { error: 'invalid state' });
 
             const userReq = await fetch(`${Bun.env.VOAUTH_HOST}/api/v1/oauth/validate`, {
                 method: 'POST',
@@ -109,6 +117,8 @@ const account = new Elysia({ name: 'account' })
 
             const currentVoauth = userDB.getLink('voauthId', userRes.user.id);
             if (currentVoauth) return status(401, { error: 'that voauth account has already been used on Drain, make a new account to sign in' });
+
+            if (user.code === undefined) return status(401, { error: 'that invite has already been claimed' });
 
             const newSession = crypto.randomBytes(32).toString('hex');
 
@@ -157,7 +167,7 @@ const account = new Elysia({ name: 'account' })
 
         const invites = userDB.getLinks('invitedBy', user.id).filter(u => u.id !== 1).map((u) => ({
             username: u.username,
-            accepted: !(!!u.code)
+            accepted: !u.code
         }));
 
         return { invites };
@@ -174,7 +184,7 @@ const account = new Elysia({ name: 'account' })
         if (!body.username.match(/^[a-zA-Z0-9_]+$/)) return status(400, { error: 'username can only contain letters, numbers, and underscores' });
         if (userDB.getLink('username', body.username)) return status(400, { error: 'a user with that username already exists' });
 
-        const inviteCode = [...Array(9)].map((_, i) => i == 4 ? '-' : String.fromCharCode(97 + Math.random() * 26)).join('').toUpperCase();
+        const inviteCode = [...Array(9)].map((_, i) => i == 4 ? '-' : String.fromCharCode(97 + crypto.randomInt(26))).join('').toUpperCase();
 
         const newID = userDB.nextId();
 
@@ -187,7 +197,8 @@ const account = new Elysia({ name: 'account' })
             admin: 0,
             sites: [],
             sessions: [],
-            apiKeys: []
+            apiKeys: [],
+            lastSeen: 0
         });
 
         auditDB.log('createInvite', user.id, `created an invite for @${body.username}`);

@@ -37,7 +37,7 @@ const admin = new Elysia({ name: 'admin' })
         if (user.id !== 1 && target.admin && target.id !== user.id)
             return status(403, { error: 'cannot delete other admins' });
 
-        user.sites.forEach((siteId) => {
+        target.sites.forEach((siteId) => {
             const site = siteDB.get(siteId);
             if (site) siteDB.update(siteId, { users: site.users.filter(u => u !== body.userId) });
         });
@@ -50,6 +50,7 @@ const admin = new Elysia({ name: 'admin' })
     .post('/api/admin/users/setRole', async ({ body, cookie: { session } }) => {
         const user = userDB.getLink('sessions', session.value);
         if (!user || !user.admin) return status(401, { error: 'not logged in' });
+        if (user.id !== 1) return status(403, { error: 'only the primary admin can change roles' });
 
         if (body.userId === 1) return status(403, { error: 'cannot modify primary admin' });
 
