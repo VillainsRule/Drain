@@ -34,7 +34,7 @@ const account = new Elysia({ name: 'account' })
     })
 
     .post('/api/auth/login/redirect', async ({ body }) => {
-        const redirectUrl = `${Bun.env.VOAUTH_HOST}/oauth/v1?client_id=${Bun.env.VOAUTH_CLIENT_ID}&redirect_uri=${encodeURIComponent(`${body.origin}/api/auth/login/complete`)}`;
+        const redirectUrl = `${process.env.VOAUTH_HOST}/oauth/v1?client_id=${process.env.VOAUTH_CLIENT_ID}&redirect_uri=${encodeURIComponent(`${body.origin}/api/auth/login/complete`)}`;
         return { redirect: redirectUrl };
     }, { body: t.Object({ origin: t.Optional(t.String()) }) })
 
@@ -42,10 +42,10 @@ const account = new Elysia({ name: 'account' })
         try {
             if (!code) return status(400, { error: 'missing code' });
 
-            const userReq = await fetch(`${Bun.env.VOAUTH_HOST}/api/v1/oauth/validate`, {
+            const userReq = await fetch(`${process.env.VOAUTH_HOST}/api/v1/oauth/validate`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ appId: Bun.env.VOAUTH_CLIENT_ID, appSecret: Bun.env.VOAUTH_CLIENT_SECRET, code })
+                body: JSON.stringify({ appId: process.env.VOAUTH_CLIENT_ID, appSecret: process.env.VOAUTH_CLIENT_SECRET, code })
             });
 
             const userRes = await userReq.json() as { error: string } | { user: { id: number, username: string } };
@@ -86,7 +86,7 @@ const account = new Elysia({ name: 'account' })
             const state = crypto.randomUUID();
             oauthStates.set(state, { userId: user.id, expires: now + oauthStateTTL });
 
-            const redirect = `${Bun.env.VOAUTH_HOST}/oauth/v1?client_id=${Bun.env.VOAUTH_CLIENT_ID}&redirect_uri=${encodeURIComponent(`${body.origin}/api/auth/invites/complete`)}&state=${state}`;
+            const redirect = `${process.env.VOAUTH_HOST}/oauth/v1?client_id=${process.env.VOAUTH_CLIENT_ID}&redirect_uri=${encodeURIComponent(`${body.origin}/api/auth/invites/complete`)}&state=${state}`;
 
             return status(200, { username: user.username, redirect });
         } catch (error) {
@@ -106,10 +106,10 @@ const account = new Elysia({ name: 'account' })
             const user = userDB.get(stateInfo.userId);
             if (!user || user.code === undefined) return status(401, { error: 'invalid state' });
 
-            const userReq = await fetch(`${Bun.env.VOAUTH_HOST}/api/v1/oauth/validate`, {
+            const userReq = await fetch(`${process.env.VOAUTH_HOST}/api/v1/oauth/validate`, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ appId: Bun.env.VOAUTH_CLIENT_ID, appSecret: Bun.env.VOAUTH_CLIENT_SECRET, code })
+                body: JSON.stringify({ appId: process.env.VOAUTH_CLIENT_ID, appSecret: process.env.VOAUTH_CLIENT_SECRET, code })
             });
 
             const userRes = await userReq.json() as { error: string } | { user: { id: number, username: string } };

@@ -14,7 +14,7 @@ import sites from './endpoints/sites';
 
 const files = new Elysia({ name: 'files' });
 
-if (Bun.env.DD === '1') files.onRequest(({ set, request }) => {
+if (process.env.DD === '1') files.onRequest(({ set, request }) => {
     set.headers['access-control-allow-origin'] = request.headers.get('Origin') || '*';
     set.headers.vary = '*';
 
