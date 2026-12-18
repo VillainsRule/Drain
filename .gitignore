@@ -2,15 +2,10 @@
 node_modules
 bun.lock
 
-# api secrets
+# secrets
 api/db
+github
 .env
-
-# tooling secrets
-gi
-*.txt
-!robots.txt
-.config.ts
 
 # builds
 dist
