@@ -17,7 +17,7 @@ const createCaptchaBalancer = (url: string) => async (token: string, useProxy: b
 
     if (data.errorCode) return [1, 'invalid key'];
 
-    return [0, Number(data.balance).toFixed(2)];
+    return [0, `$${Number(data.balance).toFixed(2)}`];
 }
 
 export default createCaptchaBalancer;

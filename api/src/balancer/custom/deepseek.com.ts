@@ -37,7 +37,7 @@ export default async function deepseekBalancer(token: string, useProxy: boolean)
         });
 
         const rounded = totalBalance.toFixed(2);
-        return [0, rounded === '-0.00' ? '0.00' : rounded];
+        return [0, `$${rounded === '-0.00' ? '0.00' : rounded}`];
     }
 
     console.log('[deepseek] failed all 5 times');

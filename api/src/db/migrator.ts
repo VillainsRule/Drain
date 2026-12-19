@@ -365,7 +365,7 @@ if (fs.existsSync(dbRootPath)) {
                 Object.values(v11File.target).forEach((site: any) => {
                     Object.keys(site.keys).forEach((key) => {
                         const old = site.keys[key];
-                        if (typeof old === 'string') site.keys[key] = [0, old];
+                        if (typeof old === 'string') site.keys[key] = null;
                     });
                 });
                 fs.writeFileSync(v12Path, JSON.stringify(v11File));
