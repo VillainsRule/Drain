@@ -1,6 +1,8 @@
 import fetchWithProxy from './getProxy';
 
-const createCaptchaBalancer = (url: string) => async (token: string, useProxy: boolean): Promise<string> => {
+import type { BalancerResult } from './types';
+
+const createCaptchaBalancer = (url: string) => async (token: string, useProxy: boolean): Promise<BalancerResult> => {
     const req = await (useProxy ? fetchWithProxy : fetch)(url, {
         method: 'POST',
         headers: {
@@ -13,9 +15,9 @@ const createCaptchaBalancer = (url: string) => async (token: string, useProxy: b
 
     const data = await req.json() as any;
 
-    if (data.errorCode) return 'invalid_key';
+    if (data.errorCode) return [1, 'invalid key'];
 
-    return Number(data.balance).toFixed(2);
+    return [0, Number(data.balance).toFixed(2)];
 }
 
 export default createCaptchaBalancer;

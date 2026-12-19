@@ -1,3 +1,9 @@
+/*
+    all balancers return a promise with an array that has two arguments:
+    - code: 0 | 1 | 2 where 0 = valid key, 1 = invalid key, 2 = error
+    - status: a string shown in the UI describing the state of the key
+*/
+
 import aimlBalancer from './custom/aimlapi.com';
 import cartesiaBalancer from './custom/cartesia.ai';
 import cohereBalancer from './custom/cohere.com';
@@ -7,7 +13,6 @@ import elevenlabsBalancer from './custom/elevenlabs.io';
 import geminiBalancer from './custom/gemini.google';
 import ipinfoBalancer from './custom/ipinfo.io';
 import httpsProxy from './custom/https.proxy';
-import mailtrapBalancer from './custom/mailtrap.io';
 import resendBalancer from './custom/resend.com';
 import serperBalancer from './custom/serper.dev';
 import vpnApiBalancer from './custom/vpnapi.io';
@@ -50,7 +55,6 @@ const getBalancer = (domain: string) => {
     if (domain.endsWith('groq.com')) return groqBalancer;
     if (domain.endsWith('https.proxy')) return httpsProxy;
     if (domain.endsWith('ipinfo.io')) return ipinfoBalancer;
-    if (domain.endsWith('mailtrap.io')) return mailtrapBalancer;
     if (domain.endsWith('mistral.ai')) return mistralBalancer;
     if (domain.endsWith('nvidia.com')) return nvidiaBalancer;
     if (domain.endsWith('perplexity.ai')) return perplexityBalancer;

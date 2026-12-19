@@ -48,7 +48,7 @@ export interface DBSite {
     description: string;
     public: boolean;
     users: number[];
-    keys: Record<string, string | null>;
+    keys: Record<string, [0 | 1 | 2, string] | null>;
     useProxy: boolean;
     sortPatterns: { regex: boolean, value: string }[];
     notes?: string;

@@ -1,17 +1,19 @@
 import fetchWithProxy from '../getProxy';
 
-export default async function aimlBalancer(token: string, useProxy: boolean): Promise<string> {
+import type { BalancerResult } from '../types';
+
+export default async function aimlBalancer(token: string, useProxy: boolean): Promise<BalancerResult> {
     const req = await (useProxy ? fetchWithProxy : fetch)('https://api.aimlapi.com/v2/billing', {
         headers: {
             Authorization: `Bearer ${token}`
         }
     });
 
-    if (req.status === 401) return 'invalid_key';
+    if (req.status === 401) return [1, 'invalid key'];
 
     const json = await req.json() as any;
-    if (typeof json.current_balance === 'number') return `$${json.current_balance.toFixed(2)}`;
+    if (typeof json.current_balance === 'number') return [0, `$${json.current_balance.toFixed(2)}`];
 
-    console.log('unexpected aimlapi response', json, req.status);
-    return '?';
+    console.log('[balancer -> aimlapi.com]: unknown response', req.status, json);
+    return [2, 'unknown res'];
 }

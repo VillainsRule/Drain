@@ -1,6 +1,8 @@
-export default async function httpsProxy(proxy: string, _useProxy: boolean): Promise<string> {
+import type { BalancerResult } from '../types';
+
+export default async function httpsProxy(proxy: string, _useProxy: boolean): Promise<BalancerResult> {
     try {
-        if (typeof proxy !== 'string') return 'invalid_key';
+        if (typeof proxy !== 'string') return [2, 'not string'];
 
         const url = new URL(proxy.startsWith('http') ? proxy : `http://${proxy}`);
         url.protocol = 'http:';
@@ -8,13 +10,13 @@ export default async function httpsProxy(proxy: string, _useProxy: boolean): Pro
         const inferredPort = url.port || proxy.match(/:(\d+)$/)?.[1];
         if (!inferredPort) {
             console.log('cannot infer port for', proxy);
-            return 'invalid_key';
+            return [2, 'cant guess port'];
         }
 
         const port = parseInt(inferredPort, 10);
         if (!port || port < 1 || port > 65535) {
             console.log('port is invalid', port);
-            return 'invalid_key';
+            return [2, 'invalid port'];
         }
 
         for (let i = 0; i < 3; i++) {
@@ -23,16 +25,16 @@ export default async function httpsProxy(proxy: string, _useProxy: boolean): Pro
                 signal: AbortSignal.timeout(10_000),
                 tls: { rejectUnauthorized: false }
             });
-            if (attempt.status === 407) return 'invalid_key';
-            else if (attempt.ok) return 'Valid';
+            if (attempt.status === 407) return [1, 'invalid key'];
+            else if (attempt.ok) return [0, 'valid'];
             else console.log('proxy failure', attempt);
             await new Promise(res => setTimeout(res, 1000));
         }
 
         console.log('proxy failed all attempts', proxy);
-        return 'invalid_key';
+        return [2, 'failed 3x'];
     } catch (e) {
         console.error(e);
-        return 'invalid_key';
+        return [2, 'error'];
     }
 }

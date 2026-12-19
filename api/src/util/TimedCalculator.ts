@@ -18,11 +18,11 @@ class TimedCalculator {
         for (const site of db.getAll()) {
             this.keyCountCache[site.id] = Object.keys(site.keys).length;
             const firstKey = site.keys[Object.keys(site.keys)[0]];
-            if (firstKey?.startsWith('$')) {
+            if (firstKey?.[1].startsWith('$')) {
                 const allKeyValues = Object.values(site.keys);
                 const balance = allKeyValues.reduce((sum, val) => {
-                    if (val && val.startsWith('$')) {
-                        const num = parseFloat(val.slice(1));
+                    if (val && val[1].startsWith('$')) {
+                        const num = parseFloat(val[1].slice(1));
                         return sum + ((isNaN(num) || num < 0) ? 0 : num);
                     }
                     return sum;

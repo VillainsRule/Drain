@@ -1,8 +1,10 @@
 import fetchWithProxy from '../getProxy';
 
-const yuanToUSD = (yuan: number): number => yuan / 6.67; // rate as of 11/5/26 - https://www.google.com/search?q=1+usd+to+cny
+import type { BalancerResult } from '../types';
 
-export default async function deepseekBalancer(token: string, useProxy: boolean): Promise<string> {
+const yuanToUSD = (yuan: number): number => yuan / 6.71; // rate as of 12/19/26 - https://www.google.com/search?q=1+usd+to+cny
+
+export default async function deepseekBalancer(token: string, useProxy: boolean): Promise<BalancerResult> {
     for (let i = 1; i <= 5; i++) {
         const req = await (useProxy ? fetchWithProxy : fetch)('https://api.deepseek.com/user/balance', {
             headers: {
@@ -13,7 +15,7 @@ export default async function deepseekBalancer(token: string, useProxy: boolean)
 
         const status = req.status;
 
-        if (status === 401) return 'invalid_key';
+        if (status === 401) return [1, 'invalid key'];
         if (status === 429) {
             console.log(`[deepseek] rate limited on #${i}, waiting ${i}s & retrying...`);
             await new Promise(resolve => setTimeout(resolve, i * 1000));
@@ -23,8 +25,8 @@ export default async function deepseekBalancer(token: string, useProxy: boolean)
         const data = await req.json() as any;
 
         if (data.error) {
-            console.log('[deepseek] API error', token, data.error);
-            return 'Error';
+            console.log('[balancer -> deepseek.com]: unknown response', req.status, data);
+            return [2, 'unknown res'];
         }
 
         let totalBalance = 0;
@@ -35,9 +37,9 @@ export default async function deepseekBalancer(token: string, useProxy: boolean)
         });
 
         const rounded = totalBalance.toFixed(2);
-        return rounded === '-0.00' ? '0.00' : rounded;
+        return [0, rounded === '-0.00' ? '0.00' : rounded];
     }
 
     console.log('[deepseek] failed all 5 times');
-    return 'invalid_key';
+    return [2, 'failed 5x'];
 }

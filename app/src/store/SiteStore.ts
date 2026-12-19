@@ -32,14 +32,14 @@ class SiteStore {
                     ...res.data,
                     supportsBalancer: !!res.data.supportsBalancer,
                     totalBalance: Object.values(res.data.keys).reduce((sum, val) => {
-                        if (val && val.startsWith('$')) {
-                            const num = parseFloat(val.slice(1));
+                        if (val && val[1].startsWith('$')) {
+                            const num = parseFloat(val[1].slice(1));
                             return sum + ((isNaN(num) || num < 0) ? 0 : num);
                         }
 
                         return sum;
                     }, 0),
-                    sortable: (firstKey && SORTABLE_KEYWORDS.some(k => firstKey.toLowerCase().includes(k))) || false
+                    sortable: (firstKey && SORTABLE_KEYWORDS.some(k => firstKey[1].toLowerCase().includes(k))) || false
                 };
             } else alert(errorFrom(res));
         }

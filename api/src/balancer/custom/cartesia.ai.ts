@@ -1,6 +1,8 @@
 import fetchWithProxy from '../getProxy';
 
-export default async function cartesiaBalancer(token: string, useProxy: boolean): Promise<string> {
+import type { BalancerResult } from '../types';
+
+export default async function cartesiaBalancer(token: string, useProxy: boolean): Promise<BalancerResult> {
     const req = await (useProxy ? fetchWithProxy : fetch)('https://api.cartesia.ai/voices/clone', {
         method: 'POST',
         headers: {
@@ -10,8 +12,10 @@ export default async function cartesiaBalancer(token: string, useProxy: boolean)
         }
     });
 
-    if (req.status === 401) return 'invalid_key';
-    if (req.status === 402) return 'Free Key';
+    if (req.status === 401) return [1, 'invalid key'];
+    if (req.status === 402) return [0, 'free key'];
+    if (req.status === 400) return [0, 'paid key'];
 
-    return 'Paid Key';
+    console.log('[balancer -> cartesia.ai]: unknown response', req.status, await req.text());
+    return [2, 'unknown res'];
 }

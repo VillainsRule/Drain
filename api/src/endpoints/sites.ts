@@ -106,10 +106,9 @@ const sites = new Elysia({ name: 'sites' })
             if (usersRunningBalancer.has(user.id)) clearTimeout(usersRunningBalancer.get(user.id));
             usersRunningBalancer.delete(user.id);
 
-            if (balance === 'invalid_key') return status(424, { error: 'balancer has determined this key is invalid.' });
-            if (balance === 'leaked_key') return status(424, { error: 'balancer has determined this key was flagged.' });
+            if (balance[0] === 1) return status(401, { error: 'balancer said ' + balance[1] });
 
-            site.keys[body.key] = isNaN(Number(balance)) ? balance : `$${balance}`;
+            site.keys[body.key] = balance;
         } else site.keys[body.key] = null;
 
         siteDB.update(body.domain, { keys: site.keys });
@@ -136,10 +135,7 @@ const sites = new Elysia({ name: 'sites' })
         if (usersRunningBalancer.has(user.id)) clearTimeout(usersRunningBalancer.get(user.id));
         usersRunningBalancer.delete(user.id);
 
-        if (balance === 'invalid_key') return status(400, { error: 'balancer has determined the key is invalid' });
-        if (balance === 'leaked_key') return status(400, { error: 'balancer has determined the key was flagged' });
-
-        site.keys[body.key] = isNaN(Number(balance)) ? balance : `$${balance}`;
+        site.keys[body.key] = balance;
         siteDB.update(body.domain, { keys: site.keys });
 
         return {};
@@ -158,20 +154,20 @@ const sites = new Elysia({ name: 'sites' })
         return {};
     }, { body: t.Object({ domain: t.String(), key: t.String() }), detail: { description: 'removes a key from a site. requires: admin', tags: ['Site Keys'] } })
 
-    .post('/api/v1/sites/keys/delete/bulk', async ({ body, user }) => {
+    .post('/api/v1/sites/keys/delete/invalid', async ({ body, user }) => {
         if (!user.admin) return status(401, { error: 'unauthorized' });
 
         const site = siteDB.get(body.domain);
         if (!site) return status(401, { error: 'no permission' });
 
-        body.keys.forEach((key) => {
-            if (site.keys[key]) delete site.keys[key];
+        Object.keys(site.keys).forEach((key) => {
+            if (site.keys[key]?.[0] === 1) delete site.keys[key];
         });
 
         siteDB.update(body.domain, { keys: site.keys });
 
         return {};
-    }, { body: t.Object({ domain: t.String(), keys: t.Array(t.String()) }), detail: { description: 'removes multiple keys from a site. requires: admin', tags: ['Site Keys'] } })
+    }, { body: t.Object({ domain: t.String() }), detail: { description: 'removes all invalid keys ("1" in balancer) from a site. requires: admin', tags: ['Site Keys'] } })
 
     .post('/api/v1/sites/sort/run', async ({ body, user }) => {
         const site = siteDB.get(body.domain);
@@ -224,7 +220,7 @@ const sites = new Elysia({ name: 'sites' })
         };
 
         const sorted = dedupedEntries
-            .map((entry) => ({ entry, info: classify(entry[1] || '') }))
+            .map((entry) => ({ entry, info: classify(entry[1]?.[1] || '') }))
             .sort((a, b) => {
                 const tierDiff = b.info.tier - a.info.tier;
                 if (tierDiff !== 0) return tierDiff;

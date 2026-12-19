@@ -349,6 +349,29 @@ if (fs.existsSync(dbRootPath)) {
             } else if (fs.existsSync(v10Path)) fs.cpSync(v10Path, v11Path);
         })
     }
+
+    // v11 -> v12
+    // 12/19 - migrate to new balancer code system
+    const v12Dir = path.join(dbRootPath, 'v12');
+    if (!fs.existsSync(v12Dir)) {
+        fs.mkdirSync(v12Dir);
+
+        v4Files.forEach((filename) => {
+            const v11Path = path.join(dbRootPath, 'v11', filename);
+            const v12Path = path.join(dbRootPath, 'v12', filename);
+
+            if (filename === 'sites.db') {
+                const v11File = JSON.parse(fs.readFileSync(v11Path, 'utf8'));
+                Object.values(v11File.target).forEach((site: any) => {
+                    Object.keys(site.keys).forEach((key) => {
+                        const old = site.keys[key];
+                        if (typeof old === 'string') site.keys[key] = [0, old];
+                    });
+                });
+                fs.writeFileSync(v12Path, JSON.stringify(v11File));
+            } else if (fs.existsSync(v11Path)) fs.cpSync(v11Path, v12Path);
+        })
+    }
 }
 
 // DID YOU BUMP ./version.ts?

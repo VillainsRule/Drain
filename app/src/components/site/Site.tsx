@@ -1,5 +1,6 @@
-import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
+
+import { cn } from 'cn';
 
 import { Button } from '../ui/button';
 import { Input } from '../ui/input';
@@ -24,9 +25,6 @@ import Settings from '@/components/site/buttons/Settings';
 import Sort from '@/components/site/buttons/Sort';
 
 const SiteKeys = observer(function SiteKeys() {
-    const [validKeys, setValidKeys] = useState<string[]>([]);
-    const [invalidKeys, setInvalidKeys] = useState<string[]>([]);
-
     const site = siteStore.site;
     if (!site) return <div className='flex justify-center items-center w-full mt-10 text-muted-foreground text-lg'>fetching site...</div>
 
@@ -50,15 +48,8 @@ const SiteKeys = observer(function SiteKeys() {
 
                                 for (const key of keys) await new Promise((r) => {
                                     api.v1.sites.keys.recheck.post({ domain: site.id, key }).then((res) => {
-                                        if (res.data) {
-                                            siteStore.refreshCurrent();
-                                            setInvalidKeys(prev => prev.filter(k => k !== key));
-                                            setValidKeys(prev => prev.includes(key) ? prev : [...prev, key]);
-                                        } else {
-                                            console.error(errorFrom(res));
-                                            setValidKeys(prev => prev.filter(k => k !== key));
-                                            setInvalidKeys(prev => prev.includes(key) ? prev : [...prev, key]);
-                                        }
+                                        if (res.data) siteStore.refreshCurrent();
+                                        else console.error(errorFrom(res));
                                         r(void 0);
                                     });
                                 });
@@ -71,10 +62,7 @@ const SiteKeys = observer(function SiteKeys() {
                     {!!authStore.admin && site.supportsBalancer && <Tooltip>
                         <TooltipTrigger asChild>
                             <Button variant='outline' onClick={() => {
-                                api.v1.sites.keys.delete.bulk.post({
-                                    domain: site.id,
-                                    keys: Object.keys(site.keys).filter(k => invalidKeys.includes(k))
-                                }).then((res) => {
+                                api.v1.sites.keys.delete.invalid.post({ domain: site.id }).then((res) => {
                                     if (res.data) siteStore.refreshCurrent();
                                     else alert(errorFrom(res));
                                 });
@@ -105,13 +93,11 @@ const SiteKeys = observer(function SiteKeys() {
                     const balance = site.keys[key]
 
                     return (
-                        <div key={i} className='flex items-center justify-center w-full rounded-md md:px-2 hover:bg-accent transition-colors duration-125 py-2 cursor-pointer gap-2 md:gap-5 max-h-12' style={{
-                            color: validKeys.includes(key) ? 'green' : invalidKeys.includes(key) ? 'red' : ''
-                        }}>
+                        <div key={i} className={cn('flex items-center justify-center w-full rounded-md md:px-2 hover:bg-accent transition-colors duration-125 py-2 cursor-pointer gap-2 md:gap-5 max-h-12', balance?.[0] === 0 ? 'text-green-700' : balance?.[0] === 1 ? 'text-red-500' : balance?.[0] === 2 ? 'text-orange-500' : '')}>
                             <Input value={'...' + key.slice(-4)} readOnly className='h-8 font-mono w-fit text-center sm:hidden flex px-1 py-0.5 border-none shadow-none' />
                             <Input value={key} readOnly className='font-mono h-8 text-center hidden sm:flex py-0.5 border-none shadow-none' />
 
-                            {balance && balance !== '?' && <Input value={balance} readOnly className='font-mono min-w-20 py-0.5 sm:min-w-0 sm:w-36 text-center px-1 border-none shadow-none' />}
+                            {balance && <Input value={balance[1]} readOnly className='font-mono min-w-20 py-0.5 sm:min-w-0 sm:w-36 text-center px-1 border-none shadow-none' />}
 
                             <Button variant='ghost' size='sm' onClick={() => navigator.clipboard.writeText(key)}>
                                 <Copy className='h-4 w-4' />
@@ -119,15 +105,8 @@ const SiteKeys = observer(function SiteKeys() {
 
                             {Boolean(site.supportsBalancer && site.users) && <Button variant='ghost' size='sm' onClick={() => {
                                 api.v1.sites.keys.recheck.post({ domain: site.id, key: key }).then((res) => {
-                                    if (res.data) {
-                                        siteStore.refreshCurrent();
-                                        setInvalidKeys(prev => prev.filter(k => k !== key));
-                                        setValidKeys(prev => prev.includes(key) ? prev : [...prev, key]);
-                                    } else {
-                                        console.error(errorFrom(res));
-                                        setValidKeys(prev => prev.filter(k => k !== key));
-                                        setInvalidKeys(prev => prev.includes(key) ? prev : [...prev, key]);
-                                    }
+                                    if (res.data) siteStore.refreshCurrent();
+                                    else console.error(errorFrom(res));
                                 });
                             }}>
                                 <RefreshCw className='h-4 w-4' />
