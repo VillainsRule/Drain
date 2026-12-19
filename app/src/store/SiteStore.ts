@@ -9,6 +9,7 @@ const SORTABLE_KEYWORDS = ['paid', 'premium', 'prod', 'trial', 'tier', 'free', '
 class SiteStore {
     siteList: string[] = [];
     site: PublicSite | null = null;
+    loading: boolean = false;
 
     constructor() {
         makeAutoObservable(this);
@@ -24,6 +25,8 @@ class SiteStore {
         if (!dontNullify) this.site = null;
 
         if (domain) {
+            this.loading = true;
+
             const res = await api.v1.sites.info.post({ domain });
             if (res.data) {
                 const firstKey = res.data.keys[Object.keys(res.data.keys)[0]] ?? '';
@@ -41,7 +44,16 @@ class SiteStore {
                     }, 0),
                     sortable: (firstKey && SORTABLE_KEYWORDS.some(k => firstKey[1].toLowerCase().includes(k))) || false
                 };
-            } else alert(errorFrom(res));
+
+                this.loading = false;
+            } else {
+                const error = errorFrom(res);
+                if (error === 'no permission') {
+                    this.loading = false;
+                    this.site = null;
+                    this.getList();
+                } else alert(error);
+            }
         }
     }
 

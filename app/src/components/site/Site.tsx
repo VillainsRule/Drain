@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { observer } from 'mobx-react-lite';
 
 import { cn } from 'cn';
@@ -25,8 +26,15 @@ import Settings from '@/components/site/buttons/Settings';
 import Sort from '@/components/site/buttons/Sort';
 
 const SiteKeys = observer(function SiteKeys() {
+    const navigate = useNavigate();
+
+    if (siteStore.loading) return <div className='flex justify-center items-center w-full mt-10 text-muted-foreground text-lg'>loading site...</div>
+    
     const site = siteStore.site;
-    if (!site) return <div className='flex justify-center items-center w-full mt-10 text-muted-foreground text-lg'>fetching site...</div>
+    if (!site) {
+        navigate('/');
+        return;
+    }
 
     return (
         <div className='flex flex-col w-11/12 drain-scrollbar'>
