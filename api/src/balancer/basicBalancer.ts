@@ -25,11 +25,11 @@ const createBasicBalancer = (url: string, x: X = {}) => async (token: string, us
 
     const code = response.status;
 
-    if (typeof x.invalidCode === 'object' && x.invalidCode.includes(code)) return [1, 'invalid_key'];
-    else if (typeof x.invalidCode === 'number' && code === x.invalidCode) return [1, 'invalid_key'];
-    else if (code === 401 || code === 402) return [1, 'invalid_key'];
+    if (typeof x.invalidCode === 'object' && x.invalidCode.includes(code)) return [1, 'invalid key'];
+    else if (typeof x.invalidCode === 'number' && code === x.invalidCode) return [1, 'invalid key'];
+    else if (code === 401 || code === 402) return [1, 'invalid key'];
 
-    if (code === (x.validCode || 200)) return [0, x.customText || 'Valid'];
+    if (code === (x.validCode || 200)) return [0, x.customText || 'valid'];
 
     console.log(`[balancer -> ${url}]: unknown response`, code, await response.text());
     return [2, 'unknown res'];
