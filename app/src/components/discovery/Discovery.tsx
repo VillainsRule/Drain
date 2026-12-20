@@ -139,7 +139,7 @@ const Discovery = observer(function Discovery() {
                         return (
                             <div
                                 key={site.domain}
-                                className={`flex items-center gap-4 px-5 py-4 border rounded-md transition-colors duration-150 ${hasAccess ? 'border-green-500/40 bg-green-500/5' : 'hover:border-border'}`}
+                                className={`flex items-center gap-4 px-5 py-4 border rounded-md transition-colors duration-150 ${hasAccess ? 'border-green-500/10 bg-green-500/5' : 'border-border/30 hover:border-border/60'}`}
                                 style={{ background: backgroundBg }}
                             >
                                 <div

@@ -25,7 +25,7 @@ class SiteStore {
         if (!dontNullify) this.site = null;
 
         if (domain) {
-            this.loading = true;
+            if (!dontNullify) this.loading = true;
 
             const res = await api.v1.sites.info.post({ domain });
             if (res.data) {

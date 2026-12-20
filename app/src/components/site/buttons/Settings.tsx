@@ -55,7 +55,7 @@ export default function Settings({ site }: { site: PublicSite }) {
 
                     <div className='flex items-center gap-3'>
                         <span className='shrink-0'>discovery tag:</span>
-                        <Input className='inline-block focus-visible:ring-0 border-0 border-b shadow-none rounded-none transition-colors duration-100 mt-px px-0' defaultValue={site.description} onChange={(e) => {
+                        <Input className='inline-block focus-visible:ring-0 border-0 border-b shadow-none rounded-none bg-transparent dark:bg-transparent transition-colors duration-100 mt-px px-0' defaultValue={site.description} onChange={(e) => {
                             api.v1.sites.settings.description.post({ domain: site.id, description: e.target.value }).then((res) => {
                                 if (res.data) siteStore.refreshCurrent();
                                 else alert(errorFrom(res));
