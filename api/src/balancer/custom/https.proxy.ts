@@ -25,7 +25,8 @@ export default async function httpsProxy(proxy: string, _useProxy: boolean): Pro
                 signal: AbortSignal.timeout(10_000),
                 tls: { rejectUnauthorized: false }
             });
-            if (attempt.status === 407) return [1, 'invalid key'];
+            if (attempt.status === 407) return [1, '407'];
+            else if (attempt.status === 402) return [1, '402'];
             else if (attempt.ok) return [0, 'valid'];
             else console.log('proxy failure', attempt);
             await new Promise(res => setTimeout(res, 1000));
@@ -33,8 +34,10 @@ export default async function httpsProxy(proxy: string, _useProxy: boolean): Pro
 
         console.log('proxy failed all attempts', proxy);
         return [2, 'failed 3x'];
-    } catch (e) {
-        console.error(e);
+    } catch (e: any) {
+        if (e?.status === 407) return [1, '407'];
+        else if (e?.status === 402) return [1, '402'];
+        else if (e instanceof Error && e.name === 'TimeoutError') return [2, 'timeout'];
         return [2, 'error'];
     }
 }
