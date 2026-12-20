@@ -30,8 +30,8 @@ export default async function geminiBalancer(token: string, useProxy: boolean): 
         if (message.includes('are blocked')) return [1, 'key blocked'];
         if (message.includes('has been suspended')) return [1, 'suspended'];
         if (message.includes('has an IP address restriction')) return [1, 'ip restricted'];
-        if (message.includes('Permission denied')) return [1, 'permission denied'];
-
+        if (message.includes('Permission denied')) return [1, 'perm denied'];
+        if (message.includes('free tier not available')) return [1, 'free tier banned'];
         if (message.includes('reported as leaked')) return [1, 'leaked key'];
 
         if (info?.metadata?.quota_limit_value === '0') return [1, 'no quota'];
