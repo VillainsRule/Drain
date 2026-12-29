@@ -50,7 +50,7 @@ const Audit = observer(function Audit() {
                                 <Button
                                     size='sm'
                                     variant='ghost'
-                                    disabled={entry.user === 1 || !(!!u)}
+                                    disabled={entry.user === 1 || !u}
                                     className='flex items-center gap-2 text-destructive hover:text-destructive hover:bg-destructive/10'
                                     onClick={() => shadd.confirm(
                                         'delete user',

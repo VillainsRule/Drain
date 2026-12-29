@@ -26,6 +26,8 @@ import Site from './components/site/Site.tsx'
 import APIKeys from './components/user/APIKeys'
 import Invites from './components/user/Invites'
 
+import { TooltipProvider } from '@/components/ui/tooltip'
+
 import { ShaddProvider } from './lib/shadd'
 
 import './index.css'
@@ -55,15 +57,17 @@ function Container({ element: Element }: { element: React.ComponentType<any> }) 
     }, []);
 
     return (
-        <div className='flex h-screen w-screen'>
-            <SideBar />
+        <TooltipProvider>
+            <div className='flex h-screen w-screen'>
+                <SideBar />
 
-            <div className='flex flex-col w-full md:pr-8 h-screen'>
-                <TopBar />
-                <div className='flex-1 flex flex-col items-center overflow-auto drain-scrollbar'>{isNavboxOpen ? <NavBox /> : <Element />}</div>
-                <MobileBar setIsNavboxOpen={setIsNavboxOpen} />
+                <div className='flex flex-col w-full md:pr-8 h-screen'>
+                    <TopBar />
+                    <div className='flex-1 flex flex-col items-center overflow-auto drain-scrollbar'>{isNavboxOpen ? <NavBox /> : <Element />}</div>
+                    <MobileBar setIsNavboxOpen={setIsNavboxOpen} />
+                </div>
             </div>
-        </div>
+        </TooltipProvider>
     )
 }
 
