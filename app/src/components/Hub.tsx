@@ -17,7 +17,7 @@ import { shadd } from '@/lib/shadd';
 
 import authStore from '@/store/AuthStore';
 
-import Iconic from '@/assets/notSoSecretAnymorePublicImage.png';
+import Iconic from '@/assets/notSoSecretAnymorePublicImage.webp';
 
 const Hub = observer(function Hub() {
     const [, navigate] = useLocation();
