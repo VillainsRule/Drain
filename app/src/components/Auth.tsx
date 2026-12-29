@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation } from 'wouter'
 import { observer } from 'mobx-react-lite'
 
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import { shadd } from '@/lib/shadd.tsx'
 import authStore from '@/store/AuthStore'
 
 const Auth = observer(function Auth() {
-    const navigate = useNavigate();
+    const [, navigate] = useLocation();
 
     const [redirectUrl, setRedirectUrl] = useState<string>('');
 

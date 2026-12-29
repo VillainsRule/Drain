@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import Globe from 'lucide-react/icons/globe';
@@ -15,8 +15,7 @@ import authStore from '@/store/AuthStore';
 import siteStore from '@/store/SiteStore';
 
 const SideBar = observer(function SideBar() {
-    const { pathname } = useLocation();
-    const navigate = useNavigate();
+    const [pathname, navigate] = useLocation();
 
     const [showGradient, setShowGradient] = useState(false);
 

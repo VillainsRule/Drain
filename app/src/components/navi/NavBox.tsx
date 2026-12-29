@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import { Button } from '../ui/button';
@@ -13,8 +13,7 @@ import authStore from '@/store/AuthStore';
 import siteStore from '@/store/SiteStore';
 
 const NavBox = observer(function NavBox() {
-    const { pathname } = useLocation();
-    const navigate = useNavigate();
+    const [pathname, navigate] = useLocation();
 
     return (
         <div className='w-full h-[calc(100%-5rem)] flex flex-col items-center px-6 pt-8 pb-3 gap-4 fixed left-0 top-0 bottom-0 z-20'>

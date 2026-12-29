@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import { Badge } from '../ui/badge';

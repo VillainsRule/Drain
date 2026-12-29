@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import { Checkbox } from '@/components/ui/checkbox';
@@ -15,7 +15,7 @@ import siteStore from '@/store/SiteStore';
 import type { PublicConfig } from '@/types';
 
 const AdminConfig = observer(function AdminConfig() {
-    const navigate = useNavigate();
+    const [, navigate] = useLocation();
 
     const [balancerProxyValid, setBalancerProxyValid] = useState(true);
     const [info, setInfo] = useState<PublicConfig | null>(null);

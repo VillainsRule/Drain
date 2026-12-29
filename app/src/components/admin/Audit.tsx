@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import { Button } from '../ui/button';
@@ -15,7 +15,7 @@ import authStore from '@/store/AuthStore';
 import type { DBAuditEntry } from '@/types';
 
 const Audit = observer(function Audit() {
-    const navigate = useNavigate();
+    const [, navigate] = useLocation();
 
     const [logs, setLogs] = useState<DBAuditEntry[]>([]);
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import { Badge } from '@/components/ui/badge';
@@ -25,7 +25,7 @@ import authStore from '@/store/AuthStore';
 import { getRelativeTime } from '@/lib/utils';
 
 const Users = observer(function Users() {
-    const navigate = useNavigate();
+    const [, navigate] = useLocation();
 
     const [sitePopupTarget, setSitePopupTarget] = useState(0);
 

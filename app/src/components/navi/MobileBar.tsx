@@ -1,11 +1,11 @@
 import { type Dispatch, type SetStateAction } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import Hamburger from 'lucide-react/icons/hamburger';
 
 const MobileBar = observer(function MobileBar({ setIsNavboxOpen }: { setIsNavboxOpen: Dispatch<SetStateAction<boolean>> }) {
-    const navigate = useNavigate();
+    const [, navigate] = useLocation();
 
     return (
         <div className='w-full flex md:hidden justify-between items-center py-5 px-12 z-30'>

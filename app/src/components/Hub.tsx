@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import Code from 'lucide-react/icons/code';
@@ -20,7 +20,7 @@ import authStore from '@/store/AuthStore';
 import Iconic from '@/assets/notSoSecretAnymorePublicImage.png';
 
 const Hub = observer(function Hub() {
-    const navigate = useNavigate();
+    const [, navigate] = useLocation();
 
     return (
         <div className='flex items-center flex-col gap-2.5 h-full w-full mt-16 md:mt-24'>

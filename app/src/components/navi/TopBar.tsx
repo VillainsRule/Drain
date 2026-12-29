@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -14,7 +14,7 @@ import Wrench from 'lucide-react/icons/wrench';
 import authStore from '@/store/AuthStore';
 
 const TopBar = observer(function TopBar() {
-    const navigate = useNavigate();
+    const [, navigate] = useLocation();
 
     return (
         <div className='hidden md:flex w-full justify-between items-center pt-6 pb-2 pl-4 z-30'>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'wouter';
 import { observer } from 'mobx-react-lite';
 
 import { Badge } from '@/components/ui/badge';
@@ -56,7 +56,7 @@ const extractPrimaryColor = (img: HTMLImageElement): string => {
 }
 
 const Discovery = observer(function Discovery() {
-    const navigate = useNavigate();
+    const [, navigate] = useLocation();
 
     const [sites, setSites] = useState<{ domain: string, keys: number, balance?: number, public: boolean, description?: string }[]>([]);
     const [requested, setRequested] = useState<Set<string>>(new Set());
