@@ -31,7 +31,7 @@ const Auth = observer(function Auth() {
                 </CardHeader>
 
                 <CardContent className='-mt-2 space-y-2'>
-                    <Button className='w-full cursor-pointer' onClick={() => location.href = redirectUrl}>login with voauth</Button>
+                    <Button autoFocus className='w-full cursor-pointer' onClick={() => location.href = redirectUrl}>login with voauth</Button>
 
                     <Button variant='outline' className='w-full cursor-pointer' onClick={() => shadd.prompt(
                         'have an invite code?',
